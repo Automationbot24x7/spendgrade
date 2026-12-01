@@ -5,3 +5,4 @@ research/
 .env
 *.log
 .claude/
+_notes/

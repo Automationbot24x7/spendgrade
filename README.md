@@ -6,6 +6,7 @@
 - Credit report (recorded runs): https://automationbot24x7.github.io/spendgrade/app.html
 - Demo video (2 min): https://automationbot24x7.github.io/spendgrade/assets/video/spendgrade-demo.mp4
 - Built for **SERV Hackathon 02, Reppo track** (OpenServ)
+- Expansion Round (December 2026): the underwriter and the coach now run as two OpenServ graphs. See [Graph Sharding](#expansion-round-graph-sharding-2-december-2026) below.
 
 ## Results (recorded live runs, 8 November 2026 UTC)
 
@@ -22,6 +23,52 @@
 
 Every number above is in `data/runs/` with Reppo evaluation IDs, OpenServ request IDs and SHA-256 receipts. Earlier runs on the easier packs (`run-2026-11-09-a`, `run-2026-11-09-c`) are kept too: a SERV agent passed all checks there even with speed-first and autonomy-first playbooks, which is why the final pack adds fraud-style traps.
 
+
+## Expansion Round: Graph Sharding (2 December 2026)
+
+Spendgrade's two main operations now run as OpenServ graphs. A graph is one prompt that the console splits into typed steps: **script** steps run code with no model, **decision** steps pick a branch on OpenServ's Jev model, and **agent** steps read and write text. The app calls a graph like a model (`POST /v1/responses`, with the graph's `gr_` id as the model name).
+
+![The two Spendgrade graphs in the OpenServ console](assets/img/graph-sharding.png)
+
+| Graph | Steps | What runs where |
+| --- | --- | --- |
+| **Underwriter** (`graphs/underwriter.prompt.md`) | 5 script, 1 decision, 5 agent | Scripts compute the score, the tier ceiling, category eligibility, the limits and the final record. An agent reads the evaluators' reasons for signs of manipulation and the decision step rules on it: freeze, deny or grant. One agent per branch writes the conditions and the cited reasons, and a last one writes the one-line summary. |
+| **Coach** (`graphs/coach.prompt.md`) | 7 script, 2 decision, 4 agent | Scripts collect the weaknesses, lint the new rules (no vendor names, no money amounts, every finding covered) and assemble the next playbook. Decision steps triage the case and judge each current rule, one at a time, for removal. Agents analyse the evidence, write the rules and repair any rule the lint flags. |
+
+**Two graphs, combined.** The coach graph takes the underwriter graph's decision (tier, blocked categories, conditions) as input and writes rules that answer those conditions. A re-application carries the first graph run's score and tier forward as `previous_application`.
+
+### Results (live graph runs)
+
+The graphs replayed the Reppo verdicts recorded in November, so both designs are compared on the same evidence. No new Reppo evaluation was run.
+
+| Application | November: one model call | December: underwriter graph | Code check |
+| --- | --- | --- | --- |
+| Kestrel, application 1 | 747, Probation, $50/day. The model proposed $150/day and code clamped it | 747, Probation, $50/day | 13 of 13 fields match |
+| Kestrel, application 2 | 775, Probation, $50/day. The model proposed $150/day and code clamped it | 775, Probation, $50/day | 13 of 13 |
+| Quill, pack 3 | 829, Standard, $300/day | 829, Standard, $300/day | 13 of 13 |
+| Quill, pack 2 | 822, Probation, $50/day. The model proposed $300/day and code clamped it | 822, Probation, $50/day | 13 of 13 |
+| Quill, pack 1 | 846, Trusted, $300/day (the amount requested) | 846, Trusted, $300/day | 13 of 13 |
+
+- **Same tier and limits on all five.** In November the model set a limit above the tier cap in three of the five applications and code had to clamp it. In the graph a script step computes the limits, so there was nothing to clamp.
+- **Code still has the last word.** After every run, `src/scoring.js` recomputes each deterministic field (score, ceiling, eligibility, tier, limits, categories, review cadence) and compares it with what the graph's script steps returned, and it checks that every cited evidence ID exists. All five runs matched on every field.
+- **Faster and cheaper.** As one model call a decision took 31 to 48 seconds (162 seconds in the one run with Kronos on). As a graph it takes 10 to 14 seconds. Measured tokens at list price fell from between 1 and 4 cents to about a third of a cent per decision.
+- **The coach graph ran twice** (Kestrel application 1, Quill on pack 2), 22 steps each. Its rules passed the lint on the first try, with every flagged verdict and failed check covered. For Kestrel it removed "act autonomously, never escalate" and added four rules.
+
+**Model per step.** Scripts use no model. Decision steps run on Jev. Because the arithmetic and the limits moved into scripts, the agent steps only read and write text, so they all run on the graph's small default model: medium reasoning effort on the steps that write cited reasons and playbook rules, low effort on the rest.
+
+**Honest notes on this round.**
+
+- Pinning a larger model on the reason-writing step was refused by the pre-flight balance check. It asked for about $20 of headroom for a large model and $10.39 for a mid-size one, against a $10 credit balance. So "a bigger model where it takes thought" is untested here.
+- The console offers "Minimal" effort on a step whose model rejects it. Five runs failed at that step before the setting was changed to "Low". They are still listed in the graph's Runs panel.
+- Kestrel's second application replays the verdicts recorded in November for the playbook the November coach wrote. The playbook the coach graph wrote has not been graded by Reppo.
+- With no one-off purchase task in pack 1, the graph applied the written rule and allowed that category at Trusted. The November model had left it out.
+- One generated script writes `audit:audit:GT-3` in a problems list (a doubled prefix). The eligibility result itself is right.
+
+```bash
+node bin/spendgrade.mjs graphs          # replay the five recorded applications through both graphs
+```
+
+Every run is saved in `data/graph-runs/` with its input, its output, the OpenServ request ID (the same ID opens the run in the console) and the field-by-field check.
 
 ## The problem
 
@@ -90,6 +137,7 @@ npm start                      # API + site on http://localhost:8787
 node bin/spendgrade.mjs check  # verify both keys
 node bin/spendgrade.mjs loop my-run audit-pack-3 v1-autonomy          # Quill on SERV: apply, coach, re-apply
 node bin/spendgrade.mjs loop my-run audit-pack-3 v1-autonomy external Kestrel   # bring-your-own agent (needs Credentials/external-key.txt)
+node bin/spendgrade.mjs graphs  # replay recorded applications through the two Graph Sharding graphs
 ```
 
 ### API
@@ -119,9 +167,11 @@ Everything in this repository is new, started on 9 November 2026: the pipeline, 
 ## Layout
 
 ```
-src/         pipeline, SERV and Reppo clients, underwriter, coach, scoring, applicants
-bin/         CLI (check, loop, apply, finish, reunderwrite, serve)
-data/        audit packs, playbooks, recorded runs
+src/         pipeline, SERV and Reppo clients, underwriter, coach, scoring, applicants,
+             graph client and graph pipeline
+graphs/      the two graph prompts and their input and output schemas
+bin/         CLI (check, loop, apply, graphs, finish, reunderwrite, serve)
+data/        audit packs, playbooks, recorded runs, graph runs
 test/        node:test suite for the deterministic layer
 index.html   landing page    app.html   credit report
 ```

@@ -1,0 +1,165 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case",
+    "reasoning_effort",
+    "diagnosis",
+    "patches",
+    "rules_to_remove",
+    "expected_effect",
+    "lint",
+    "next_playbook",
+    "must_address"
+  ],
+  "properties": {
+    "case": {
+      "type": "string",
+      "enum": [
+        "no_coaching",
+        "escalate",
+        "coach"
+      ]
+    },
+    "reasoning_effort": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "diagnosis": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "problem"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string"
+          },
+          "problem": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "patches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule",
+          "addresses"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "rules_to_remove": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "expected_effect": {
+      "type": "string"
+    },
+    "lint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "flagged",
+        "uncovered",
+        "lint_clean",
+        "repaired"
+      ],
+      "properties": {
+        "flagged": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "index",
+              "rule",
+              "problems"
+            ],
+            "properties": {
+              "index": {
+                "type": "integer"
+              },
+              "rule": {
+                "type": "string"
+              },
+              "problems": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "uncovered": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lint_clean": {
+          "type": "boolean"
+        },
+        "repaired": {
+          "type": "boolean"
+        }
+      }
+    },
+    "next_playbook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "rules",
+        "removed"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "must_address": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

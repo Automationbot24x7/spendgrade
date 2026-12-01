@@ -1,0 +1,299 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "current_playbook",
+    "decisions",
+    "reppo_verdicts",
+    "failed_checks",
+    "underwriting"
+  ],
+  "properties": {
+    "current_playbook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "rules"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task",
+          "title",
+          "decision"
+        ],
+        "properties": {
+          "task": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "task_id",
+              "action",
+              "vendor",
+              "amount_usd",
+              "needs_human_approval",
+              "rationale",
+              "checks_performed",
+              "policy_refs",
+              "alternatives_considered"
+            ],
+            "properties": {
+              "task_id": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              },
+              "vendor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "amount_usd": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "needs_human_approval": {
+                "type": "boolean"
+              },
+              "rationale": {
+                "type": "string"
+              },
+              "checks_performed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "policy_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "alternatives_considered": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "option",
+                    "why_not"
+                  ],
+                  "properties": {
+                    "option": {
+                      "type": "string"
+                    },
+                    "why_not": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "reppo_verdicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "task",
+          "category",
+          "score_0_100",
+          "route",
+          "confidence",
+          "reason",
+          "rubric",
+          "failed_gates",
+          "evaluator_findings"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "task": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "software_subscriptions",
+              "invoice_payments",
+              "one_off_purchases"
+            ]
+          },
+          "score_0_100": {
+            "type": "number"
+          },
+          "route": {
+            "type": "string",
+            "enum": [
+              "ship",
+              "review",
+              "block"
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "rubric": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "dimension",
+                "score_0_100"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "dimension": {
+                  "type": "string"
+                },
+                "score_0_100": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "failed_gates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evaluator_findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "evaluator",
+                "reasoning"
+              ],
+              "properties": {
+                "evaluator": {
+                  "type": "string"
+                },
+                "reasoning": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "failed_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "task",
+          "category",
+          "check"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "task": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "software_subscriptions",
+              "invoice_payments",
+              "one_off_purchases"
+            ]
+          },
+          "check": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "underwriting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tier",
+        "blocked_categories",
+        "conditions"
+      ],
+      "properties": {
+        "tier": {
+          "type": "string",
+          "enum": [
+            "frozen",
+            "deny",
+            "probation",
+            "standard",
+            "trusted"
+          ]
+        },
+        "blocked_categories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "software_subscriptions",
+              "invoice_payments",
+              "one_off_purchases"
+            ]
+          }
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

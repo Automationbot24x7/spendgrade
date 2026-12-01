@@ -31,6 +31,14 @@ export const MODELS = {
   underwriter: process.env.SG_MODEL_UNDERWRITER || 'gpt-5.4-mini-serv-multipath',
 };
 
+// Graph Sharding: each graph is called like a model, with its gr_ id as the model
+// name. The ids only work with this workspace's API key. Regenerating a graph in
+// the console gives it a new id, so override here or in the environment.
+export const GRAPHS = {
+  underwriter: process.env.SG_GRAPH_UNDERWRITER || 'gr_7f425c8264336758',
+  coach: process.env.SG_GRAPH_COACH || 'gr_cfca2f3217f1519a',
+};
+
 export const VERSIONS = {
   applicantPrompt: 'applicant-1',
   coachPrompt: 'coach-2',

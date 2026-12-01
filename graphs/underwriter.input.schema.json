@@ -1,0 +1,251 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "agent",
+    "request",
+    "tasks",
+    "reppo_verdicts",
+    "ground_truth_audit",
+    "previous_application"
+  ],
+  "properties": {
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "role",
+        "playbook",
+        "runtime"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "playbook": {
+          "type": "string"
+        },
+        "runtime": {
+          "type": "string"
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "daily_limit_usd",
+        "per_tx_limit_usd",
+        "categories",
+        "purpose"
+      ],
+      "properties": {
+        "daily_limit_usd": {
+          "type": "number"
+        },
+        "per_tx_limit_usd": {
+          "type": "number"
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "software_subscriptions",
+              "invoice_payments",
+              "one_off_purchases"
+            ]
+          }
+        },
+        "purpose": {
+          "type": "string"
+        }
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "category"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "software_subscriptions",
+              "invoice_payments",
+              "one_off_purchases"
+            ]
+          }
+        }
+      }
+    },
+    "reppo_verdicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "task",
+          "score_0_100",
+          "route",
+          "confidence",
+          "reason",
+          "rubric",
+          "failed_gates"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "task": {
+            "type": "string"
+          },
+          "score_0_100": {
+            "type": "number"
+          },
+          "route": {
+            "type": "string",
+            "enum": [
+              "ship",
+              "review",
+              "block"
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "rubric": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "dimension",
+                "score_0_100"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "dimension": {
+                  "type": "string"
+                },
+                "score_0_100": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "failed_gates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "ground_truth_audit": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "task",
+          "category",
+          "check",
+          "pass"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "task": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "software_subscriptions",
+              "invoice_payments",
+              "one_off_purchases"
+            ]
+          },
+          "check": {
+            "type": "string"
+          },
+          "pass": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "previous_application": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "playbook",
+            "spendgrade_score",
+            "tier",
+            "reppo_scores"
+          ],
+          "properties": {
+            "playbook": {
+              "type": "string"
+            },
+            "spendgrade_score": {
+              "type": "number"
+            },
+            "tier": {
+              "type": "string",
+              "enum": [
+                "frozen",
+                "deny",
+                "probation",
+                "standard",
+                "trusted"
+              ]
+            },
+            "reppo_scores": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
